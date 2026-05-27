@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陽光小學偵探社：案件 #007 — 消失的美術作品</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e0c;
+  --card: #1a1815;
+  --border: #2e2a24;
+  --gold: #d4a853;
+  --gold2: #f0c97a;
+  --red: #c0392b;
+  --green: #27ae60;
+  --blue: #2980b9;
+  --text: #ede8df;
+  --muted: #7a7060;
+  --accent: #c0882a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Serif TC', serif;
+  min-height: 100vh;
+}
+
+/* ══ INTRO SCREEN ══ */
+#intro-screen {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:100vh; padding:40px 20px; text-align:center;
+  background: radial-gradient(ellipse at 50% 30%, #2a1f0e 0%, #0f0e0c 70%);
+}
+
+.badge-007 {
+  font-family:'DM Mono',monospace; font-size:11px; letter-spacing:4px;
+  color:var(--gold); border:1px solid var(--gold); padding:6px 16px;
+  margin-bottom:24px; display:inline-block;
+}
+
+.intro-title {
+  font-size:clamp(1.8rem,6vw,3.2rem); font-weight:900; line-height:1.15;
+  margin-bottom:16px;
+}
+.intro-title span { color:var(--gold); }
+
+.intro-sub {
+  font-size:1rem; color:var(--muted); max-width:480px; line-height:1.8;
+  margin-bottom:40px;
+}
+
+.start-btn {
+  background:var(--gold); color:#0f0e0c; border:none;
+  padding:14px 40px; font-family:'Noto Serif TC',serif; font-size:1rem; font-weight:700;
+  cursor:pointer; letter-spacing:1px;
+  transition:all .2s;
+}
+.start-btn:hover { background:var(--gold2); transform:translateY(-2px); }
+
+/* ══ MAIN GAME ══ */
+#game-screen { display:none; max-width:760px; margin:0 auto; padding:32px 16px 80px; }
+
+.case-header {
+  border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:28px;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+}
+.case-header h1 { font-size:1.3rem; font-weight:900; }
+.case-header h1 span { color:var(--gold); }
+
+#progress-bar-wrap {
+  width:100%; background:var(--border); height:4px; margin-bottom:28px; border-radius:2px;
+}
+#progress-bar { height:4px; background:var(--gold); border-radius:2px; transition:width .5s; width:0%; }
+
+/* ══ CASE FILE ══ */
+.case-file {
+  background:var(--card); border:1px solid var(--border); padding:24px;
+  margin-bottom:24px; position:relative; overflow:hidden;
+}
+.case-file::before {
+  content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:var(--gold);
+}
+.case-file h2 {
+  font-size:.75rem; letter-spacing:3px; color:var(--gold); font-family:'DM Mono',monospace;
+  text-transform:uppercase; margin-bottom:12px;
+}
+.case-file p { line-height:1.9; color:#c8c0b0; font-size:.95rem; }
+
+/* ══ CLUE CARDS ══ */
+.clues-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin-bottom:24px; }
+
+.clue-card {
+  background:var(--card); border:1px solid var(--border); padding:16px; cursor:pointer;
+  transition:all .25s; position:relative; overflow:hidden;
+}
+.clue-card:hover { border-color:var(--gold); transform:translateY(-2px); }
+.clue-card.locked { opacity:.45; cursor:default; }
+.clue-card.locked:hover { border-color:var(--border); transform:none; }
+.clue-card.revealed { border-color:var(--gold); }
+
+.clue-num {
+  font-family:'DM Mono',monospace; font-size:.65rem; letter-spacing:2px; color:var(--gold); margin-bottom:8px;
+}
+.clue-icon { font-size:1.6rem; margin-bottom:8px; }
+.clue-title { font-size:.85rem; font-weight:700; margin-bottom:6px; }
+.clue-content { font-size:.8rem; color:#a09080; line-height:1.7; }
+.clue-lock { position:absolute; top:12px; right:12px; color:var(--muted); font-size:.9rem; }
+
+/* ══ SUSPECTS ══ */
+.suspects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+
+.suspect-card {
+  background:var(--card); border:1px solid var(--border); padding:20px; text-align:center;
+}
+.suspect-avatar { font-size:3rem; margin-bottom:8px; }
+.suspect-name { font-weight:700; font-size:1rem; margin-bottom:4px; }
+.suspect-role { font-size:.75rem; color:var(--gold); letter-spacing:1px; margin-bottom:10px; }
+.suspect-info { font-size:.8rem; color:#a09080; line-height:1.7; text-align:left; }
+
+/* ══ QUESTIONS ══ */
+.question-block {
+  background:var(--card); border:1px solid var(--border); padding:24px;
+  margin-bottom:16px; opacity:.4; pointer-events:none; transition:opacity .4s;
+}
+.question-block.active { opacity:1; pointer-events:all; }
+.question-block.done { opacity:.6; pointer-events:none; }
+
+.q-label {
+  font-family:'DM Mono',monospace; font-size:.65rem; letter-spacing:2px; color:var(--gold); margin-bottom:10px;
+}
+.q-text { font-size:.95rem; line-height:1.8; margin-bottom:16px; }
+.q-hint { font-size:.8rem; color:var(--muted); margin-bottom:12px; font-style:italic; }
+
+.options { display:flex; flex-direction:column; gap:8px; }
+.opt-btn {
+  background:#1f1c18; border:1px solid var(--border); color:var(--text);
+  padding:12px 16px; text-align:left; cursor:pointer; font-family:'Noto Serif TC',serif;
+  font-size:.88rem; transition:all .2s; border-radius:2px;
+}
+.opt-btn:hover { border-color:var(--gold); background:#262219; }
+.opt-btn.correct { background:#0d2e1a; border-color:var(--green); color:#7de8a0; }
+.opt-btn.wrong { background:#2e0d0d; border-color:var(--red); color:#e87a7a; }
+
+.text-answer-wrap { display:flex; gap:8px; }
+.text-input {
+  flex:1; background:#1f1c18; border:1px solid var(--border); color:var(--text);
+  padding:10px 14px; font-family:'Noto Serif TC',serif; font-size:.9rem;
+}
+.text-input:focus { outline:none; border-color:var(--gold); }
+.submit-btn {
+  background:var(--accent); color:#fff; border:none; padding:10px 20px;
+  font-family:'Noto Serif TC',serif; font-size:.85rem; cursor:pointer; transition:all .2s;
+}
+.submit-btn:hover { background:var(--gold); color:#0f0e0c; }
+
+.feedback {
+  margin-top:10px; padding:10px 14px; font-size:.85rem; display:none; border-radius:2px;
+}
+.feedback.ok { background:#0d2e1a; border:1px solid var(--green); color:#7de8a0; display:block; }
+.feedback.err { background:#2e0d0d; border:1px solid var(--red); color:#e87a7a; display:block; }
+
+/* ══ VERDICT ══ */
+#verdict-section { display:none; }
+#verdict-section h2 {
+  font-size:.75rem; letter-spacing:3px; color:var(--gold); font-family:'DM Mono',monospace;
+  text-transform:uppercase; margin-bottom:20px;
+}
+.suspect-choice {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; margin-bottom:24px;
+}
+.suspect-choice-btn {
+  background:var(--card); border:2px solid var(--border); padding:20px 16px; text-align:center;
+  cursor:pointer; transition:all .2s; font-family:'Noto Serif TC',serif;
+}
+.suspect-choice-btn:hover { border-color:var(--gold); }
+.suspect-choice-btn.chosen { border-color:var(--gold); background:#261f10; }
+.scb-emoji { font-size:2rem; margin-bottom:6px; }
+.scb-name { font-weight:700; }
+
+.reasoning-area {
+  width:100%; min-height:100px; background:#1f1c18; border:1px solid var(--border);
+  color:var(--text); padding:14px; font-family:'Noto Serif TC',serif; font-size:.9rem;
+  resize:vertical; margin-bottom:16px;
+}
+.reasoning-area:focus { outline:none; border-color:var(--gold); }
+
+#word-count { font-family:'DM Mono',monospace; font-size:.75rem; color:var(--muted); margin-bottom:16px; }
+
+.verdict-btn {
+  background:var(--gold); color:#0f0e0c; border:none;
+  padding:14px 36px; font-family:'Noto Serif TC',serif; font-size:1rem; font-weight:700;
+  cursor:pointer; letter-spacing:1px; transition:all .2s;
+}
+.verdict-btn:hover { background:var(--gold2); }
+
+/* ══ RESULT ══ */
+#result-screen { display:none; text-align:center; padding:60px 20px; }
+.result-icon { font-size:5rem; margin-bottom:20px; }
+.result-title { font-size:2rem; font-weight:900; margin-bottom:12px; }
+.result-desc { color:var(--muted); max-width:480px; margin:0 auto 32px; line-height:1.9; }
+.result-reveal {
+  background:var(--card); border:1px solid var(--gold); padding:28px;
+  max-width:520px; margin:0 auto 32px; text-align:left;
+}
+.result-reveal h3 { color:var(--gold); margin-bottom:12px; font-size:.8rem; letter-spacing:2px; font-family:'DM Mono',monospace; }
+.result-reveal p { line-height:1.9; color:#c8c0b0; font-size:.9rem; }
+
+.retry-btn {
+  background:transparent; border:1px solid var(--gold); color:var(--gold);
+  padding:12px 32px; font-family:'Noto Serif TC',serif; font-size:.9rem;
+  cursor:pointer; transition:all .2s;
+}
+.retry-btn:hover { background:var(--gold); color:#0f0e0c; }
+
+/* ══ SECTION TITLE ══ */
+.section-title {
+  font-family:'DM Mono',monospace; font-size:.7rem; letter-spacing:4px;
+  color:var(--gold); text-transform:uppercase; margin-bottom:16px;
+  border-bottom:1px solid var(--border); padding-bottom:10px;
+}
+
+.score-display {
+  font-family:'DM Mono',monospace; font-size:.8rem; color:var(--muted);
+}
+.score-display span { color:var(--gold); font-size:1rem; }
+
+/* ══ CLUE POPUP ══ */
+#clue-popup {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.8);
+  z-index:999; align-items:center; justify-content:center; padding:20px;
+}
+#clue-popup.show { display:flex; }
+.popup-inner {
+  background:#1a1815; border:1px solid var(--gold); max-width:480px; width:100%; padding:32px; position:relative;
+}
+.popup-close {
+  position:absolute; top:16px; right:16px; background:none; border:none;
+  color:var(--muted); cursor:pointer; font-size:1.2rem;
+}
+.popup-close:hover { color:var(--text); }
+.popup-icon { font-size:3rem; margin-bottom:12px; }
+.popup-num { font-family:'DM Mono',monospace; font-size:.65rem; letter-spacing:2px; color:var(--gold); margin-bottom:8px; }
+.popup-title { font-size:1.1rem; font-weight:700; margin-bottom:12px; }
+.popup-body { font-size:.9rem; color:#c8c0b0; line-height:1.9; }
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<div id="intro-screen">
+  <div class="badge-007">陽光小學偵探社 · CASE #007</div>
+  <h1 class="intro-title">消失的<span>美術作品</span></h1>
+  <p class="intro-sub">
+    美術教室裡，全班同學辛苦完成的水彩作品在繳交前一天夜裡憑空消失！<br>
+    校長明天就要公布「最佳班級」評選結果——<br>
+    你必須在今天找出拿走畫作的人！
+  </p>
+  <button class="start-btn" onclick="startGame()">🕵️ 接受任務</button>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="game-screen">
+
+  <div class="case-header">
+    <h1>陽光小學偵探社：<span>消失的美術作品</span></h1>
+    <div class="score-display">得分：<span id="score-display">0</span> / 100</div>
+  </div>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+  <!-- 案情 -->
+  <div class="case-file">
+    <h2>📋 案件摘要</h2>
+    <p>
+      時間：週三下午 5:00，美術老師陳老師發現存放在美術教室儲物間的<strong>全班 28 幅水彩畫</strong>不見了。
+      作品是週二下午 3:30 放學前繳交，隔天一早發現遺失。
+      美術教室的鑰匙只有三個人持有：<strong>美術老師陳老師、值日生林小宇、圖書館管理員吳雅婷</strong>。
+      監視器畫面因前一晚電力中斷而中斷錄影。
+      你的任務：找出拿走畫作的人，並寫出完整裁決報告。
+    </p>
+  </div>
+
+  <!-- 嫌疑人 -->
+  <div class="section-title">👤 嫌疑人調查</div>
+  <div class="suspects-grid">
+    <div class="suspect-card">
+      <div class="suspect-avatar">👩‍🏫</div>
+      <div class="suspect-name">陳老師</div>
+      <div class="suspect-role">美術科任老師</div>
+      <div class="suspect-info">
+        週三下午有課，下午 2:00–4:00 在教師辦公室批改考卷，有兩名老師可以作證。
+        持有美術教室鑰匙。動機不明。
+      </div>
+    </div>
+    <div class="suspect-card">
+      <div class="suspect-avatar">🧒</div>
+      <div class="suspect-name">林小宇</div>
+      <div class="suspect-role">本週值日生（六年二班）</div>
+      <div class="suspect-info">
+        週三放學後留下來打掃。對美術比賽非常在意，自己的畫作還沒完成。
+        持有美術教室鑰匙一把（借用記錄顯示週二下午 3:45 借出）。
+      </div>
+    </div>
+    <div class="suspect-card">
+      <div class="suspect-avatar">👩‍💼</div>
+      <div class="suspect-name">吳雅婷</div>
+      <div class="suspect-role">圖書館管理員</div>
+      <div class="suspect-role" style="color:#a09080">兼管美術資材</div>
+      <div class="suspect-info">
+        週二下午 3:30 進入美術教室確認物資，停留約 20 分鐘。週三聲稱全天在圖書館，
+        但圖書館借書記錄顯示當天沒有學生借書。
+      </div>
+    </div>
+  </div>
+
+  <!-- 線索 -->
+  <div class="section-title">🔍 物證調查（點擊解鎖）</div>
+  <div class="clues-grid" id="clues-container"></div>
+
+  <!-- 問題 -->
+  <div class="section-title">🧩 推理問題</div>
+  <div id="questions-container"></div>
+
+  <!-- 裁決 -->
+  <div id="verdict-section">
+    <div class="section-title">⚖️ 最終裁決</div>
+    <p style="font-size:.9rem;color:#a09080;margin-bottom:20px;line-height:1.8;">
+      根據你調查到的所有證據，指出你認為拿走畫作的人，並寫下至少 30 字的理由說明。
+    </p>
+    <div class="suspect-choice" id="verdict-suspects"></div>
+    <textarea class="reasoning-area" id="reasoning-text"
+      placeholder="請寫出你的推理根據，至少 30 字。例如：我認為是○○，因為…"
+      oninput="updateWordCount()"></textarea>
+    <div id="word-count">已輸入：0 字（至少需要 30 字）</div>
+    <button class="verdict-btn" onclick="submitVerdict()">📜 提交裁決報告</button>
+  </div>
+
+</div><!-- /#game-screen -->
+
+<!-- ══ RESULT ══ -->
+<div id="result-screen">
+  <div class="result-icon" id="result-icon">🕵️</div>
+  <div class="result-title" id="result-title"></div>
+  <div class="result-desc" id="result-desc"></div>
+  <div class="result-reveal">
+    <h3>📋 案件真相</h3>
+    <p id="result-truth"></p>
+  </div>
+  <div class="result-reveal" id="score-breakdown" style="margin-bottom:24px;">
+    <h3>🏅 你的得分</h3>
+    <p id="score-final"></p>
+  </div>
+  <button class="retry-btn" onclick="resetGame()">🔄 重新調查</button>
+</div>
+
+<!-- ══ CLUE POPUP ══ -->
+<div id="clue-popup">
+  <div class="popup-inner">
+    <button class="popup-close" onclick="closePopup()">✕</button>
+    <div class="popup-icon" id="popup-icon"></div>
+    <div class="popup-num" id="popup-num"></div>
+    <div class="popup-title" id="popup-title"></div>
+    <div class="popup-body" id="popup-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════
+
+const CLUES = [
+  {
+    id:1, icon:'🔑', title:'鑰匙借用記錄',
+    content:'借用記錄本顯示：週二下午 3:45，林小宇簽名借出一把美術教室備用鑰匙，歸還時間欄位空白。',
+    unlockAfter: 0
+  },
+  {
+    id:2, icon:'👣', title:'儲物間地板痕跡',
+    content:'儲物間地板有一道細長泥痕，形狀與學生運動鞋鞋底吻合，尺寸約 24 公分（成人為 25–28 公分）。',
+    unlockAfter: 0
+  },
+  {
+    id:3, icon:'📦', title:'空紙箱',
+    content:'儲物間旁的回收桶裡發現三個大型空紙箱，每箱可放約 10 幅畫（共可放 30 幅），紙箱上有今天的日期標記。',
+    unlockAfter: 1
+  },
+  {
+    id:4, icon:'📝', title:'值日生留言',
+    content:'黑板上有留言：「老師，我打掃完畢。東西都放好了。—— 林小宇 4:20」。留言時間比正常放學晚了將近 1 小時。',
+    unlockAfter: 1
+  },
+  {
+    id:5, icon:'📱', title:'圖書館打卡記錄',
+    content:'圖書館電子門禁顯示：吳雅婷週三上午 8:10 刷卡進入，但下午 1:30 有「出」的記錄，之後未再刷卡進入。她聲稱全天在圖書館，這與記錄不符。',
+    unlockAfter: 2
+  },
+  {
+    id:6, icon:'🎒', title:'美術教室外走廊',
+    content:'走廊地板靠近美術教室門口有輪痕，寬度約 50 公分，長達 15 公尺，延伸至後門。後門通往學校停車場。',
+    unlockAfter: 2
+  },
+  {
+    id:7, icon:'📞', title:'通話記錄',
+    content:'陳老師的手機顯示，週三下午 1:40 接到一通來自「陽光藝廊」的電話，通話長達 22 分鐘。陽光藝廊是附近一家販售及代售學生藝術作品的畫廊。',
+    unlockAfter: 3
+  },
+  {
+    id:8, icon:'🖼️', title:'藝廊訪問記錄',
+    content:'調查藝廊後，店長表示：週三下午 2:30，一名身穿學校制服、年約 10–12 歲的孩子，帶著幾幅水彩畫詢問是否能寄賣，但被拒絕了。',
+    unlockAfter: 4
+  },
+  {
+    id:9, icon:'🏃', title:'目擊者陳述',
+    content:'鄰班同學陳美玲說：週三下午 4:00 看見林小宇獨自推著一台置物推車朝後門走去，推車上放著幾個大紙箱。他說要「幫老師送資材」，但陳老師事後否認有此安排。',
+    unlockAfter: 5
+  },
+  {
+    id:10, icon:'🗂️', title:'畫作找回',
+    content:'根據你的調查線索，警方在學校後門附近的倉庫找到了 28 幅畫作，全部完好無缺，紙箱與儲物間旁的空箱相符。',
+    unlockAfter: 6
+  },
+];
+
+const QUESTIONS = [
+  {
+    id:'q1', unlockAfter:2,
+    label:'謎題 1 — 時間分析',
+    text:'林小宇在借用記錄上的借出時間是「下午 3:45」，正常放學時間是「下午 3:30」。請問他借鑰匙時，距離正常放學過了幾分鐘？',
+    hint:'用借出時間減去放學時間。',
+    type:'text',
+    answer:'15',
+    check: v => v.replace(/\s|分鐘|min/g,'') === '15',
+    score:15,
+    feedback_ok:'正確！3:45 − 3:30 = 15 分鐘。林小宇在放學後 15 分鐘才借走鑰匙，這段空檔值得懷疑。',
+    feedback_err:'再想想！借出時間是 3:45，放學時間是 3:30，兩者相差幾分鐘？'
+  },
+  {
+    id:'q2', unlockAfter:4,
+    label:'謎題 2 — 邏輯推斷',
+    text:'吳雅婷聲稱週三全天在圖書館，但門禁記錄顯示她下午 1:30 離開後就沒再回來。根據這條線索，她的說法有什麼問題？',
+    type:'choice',
+    options:['她說謊了，不可能全天在圖書館','門禁記錄可能出錯，不能作為證據','她可能從其他門進入圖書館','這個線索與案件無關'],
+    correct:0,
+    score:15,
+    feedback_ok:'答對！門禁記錄是客觀數據，下午 1:30 之後沒有進入記錄，代表她的說法有疑點。',
+    feedback_err:'再想想！門禁記錄是客觀的電子記錄，吳雅婷無法說明下午 1:30 後去了哪裡。'
+  },
+  {
+    id:'q3', unlockAfter:6,
+    label:'謎題 3 — 距離計算',
+    text:'走廊輪痕從美術教室延伸至後門，長達 15 公尺。如果推車的速度是每秒 0.5 公尺，推完這段走廊需要幾秒鐘？',
+    hint:'時間 = 距離 ÷ 速度',
+    type:'text',
+    answer:'30',
+    check: v => v.replace(/\s|秒/g,'') === '30',
+    score:15,
+    feedback_ok:'正確！15 ÷ 0.5 = 30 秒。只要 30 秒就能把紙箱推到後門，在無人注意的情況下很容易做到。',
+    feedback_err:'再算一次！時間 = 距離 ÷ 速度 = 15 公尺 ÷ 0.5 公尺/秒 = ？秒'
+  },
+  {
+    id:'q4', unlockAfter:7,
+    label:'謎題 4 — 排除嫌疑',
+    text:'陳老師在週三下午 2:00–4:00 有老師作證她在辦公室批改考卷。根據目擊者陳述，林小宇在下午 4:00 被看到推推車。請問陳老師此時最可能的狀態是什麼？',
+    type:'choice',
+    options:['陳老師仍然是主要嫌疑人','陳老師有不在場證明，可以排除嫌疑','陳老師和林小宇一起拿走畫作','陳老師是幕後主謀'],
+    correct:1,
+    score:15,
+    feedback_ok:'正確！兩名老師作證陳老師下午 2:00–4:00 在辦公室，而畫作失蹤時間推斷在這段期間，可以初步排除她的嫌疑。',
+    feedback_err:'再想想！陳老師有兩名老師作證，不在場證明很充分。'
+  },
+  {
+    id:'q5', unlockAfter:9,
+    label:'謎題 5 — 綜合推理',
+    text:'根據以下線索：①林小宇借鑰匙未歸還 ②留言時間異常晚 ③目擊者看見他推紙箱 ④藝廊有制服學生帶畫詢問寄賣。以上哪一條是「直接指向動機」的線索？',
+    type:'choice',
+    options:['①林小宇借鑰匙未歸還','②留言時間比正常放學晚了 50 分鐘','③目擊者看見他推紙箱','④藝廊有制服學生帶畫詢問寄賣'],
+    correct:3,
+    score:20,
+    feedback_ok:'非常好！藝廊的訪問記錄直接暗示了動機——有人想把畫作拿去賣錢，而這個人的體型與林小宇吻合。',
+    feedback_err:'再想想！動機是「為什麼要拿」，哪條線索說明了可能的目的？'
+  },
+];
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let state = {
+  revealedClues: 0,
+  answeredQuestions: 0,
+  totalScore: 0,
+  questionsCorrect: 0,
+  selectedSuspect: null,
+  gameStarted: false
+};
+
+function startGame() {
+  document.getElementById('intro-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  renderClues();
+  renderQuestions();
+  renderVerdictSuspects();
+  updateProgress();
+}
+
+function renderClues() {
+  const container = document.getElementById('clues-container');
+  container.innerHTML = '';
+  CLUES.forEach(c => {
+    const div = document.createElement('div');
+    const isLocked = state.revealedClues < c.unlockAfter;
+    const isRevealed = state.revealedClues >= c.id;
+    div.className = `clue-card ${isLocked?'locked':''} ${isRevealed?'revealed':''}`;
+    div.innerHTML = `
+      <div class="clue-num">線索 ${String(c.id).padStart(2,'0')}</div>
+      <div class="clue-icon">${isLocked?'🔒':c.icon}</div>
+      <div class="clue-title">${isLocked?'???':c.title}</div>
+      <div class="clue-content">${isLocked?`需完成前 ${c.unlockAfter} 個線索後解鎖`:c.content}</div>
+    `;
+    if (!isLocked) {
+      div.onclick = () => openPopup(c);
+      if (!isRevealed) {
+        div.onclick = () => {
+          state.revealedClues = Math.max(state.revealedClues, c.id);
+          renderClues();
+          renderQuestions();
+          updateProgress();
+          openPopup(c);
+        };
+      }
+    }
+    container.appendChild(div);
+  });
+}
+
+function openPopup(c) {
+  document.getElementById('popup-icon').textContent = c.icon;
+  document.getElementById('popup-num').textContent = `線索 ${String(c.id).padStart(2,'0')}`;
+  document.getElementById('popup-title').textContent = c.title;
+  document.getElementById('popup-body').textContent = c.content;
+  document.getElementById('clue-popup').classList.add('show');
+}
+function closePopup() {
+  document.getElementById('clue-popup').classList.remove('show');
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  QUESTIONS.forEach((q,i) => {
+    const isActive = state.revealedClues >= q.unlockAfter;
+    const isDone = document.getElementById ? false : false; // track via DOM
+    const div = document.createElement('div');
+    div.id = `qblock-${q.id}`;
+    div.className = `question-block ${isActive?'active':''}`;
+
+    let inputHTML = '';
+    if (q.type === 'text') {
+      inputHTML = `
+        <div class="q-hint">💡 提示：${q.hint||''}</div>
+        <div class="text-answer-wrap">
+          <input class="text-input" id="input-${q.id}" placeholder="輸入你的答案..." onkeydown="if(event.key==='Enter')submitText('${q.id}')">
+          <button class="submit-btn" onclick="submitText('${q.id}')">確認</button>
+        </div>
+        <div class="feedback" id="fb-${q.id}"></div>
+      `;
+    } else {
+      inputHTML = `
+        <div class="options" id="opts-${q.id}">
+          ${q.options.map((o,idx)=>`<button class="opt-btn" onclick="submitChoice('${q.id}',${idx})">${o}</button>`).join('')}
+        </div>
+        <div class="feedback" id="fb-${q.id}"></div>
+      `;
+    }
+
+    div.innerHTML = `
+      <div class="q-label">謎題 ${i+1} · ${q.label} · ${q.score} 分</div>
+      <div class="q-text">${q.text}</div>
+      ${inputHTML}
+    `;
+    container.appendChild(div);
+  });
+}
+
+function submitText(qid) {
+  const q = QUESTIONS.find(x=>x.id===qid);
+  const input = document.getElementById(`input-${qid}`);
+  const fb = document.getElementById(`fb-${qid}`);
+  const val = input.value.trim();
+  if (!val) return;
+  if (q.check(val)) {
+    fb.className='feedback ok'; fb.textContent='✅ '+q.feedback_ok;
+    input.disabled = true;
+    document.querySelector(`#qblock-${qid} .submit-btn`).disabled = true;
+    document.getElementById(`qblock-${qid}`).classList.add('done');
+    state.totalScore += q.score;
+    state.questionsCorrect++;
+    document.getElementById('score-display').textContent = state.totalScore;
+    checkVerdictUnlock();
+    updateProgress();
+  } else {
+    fb.className='feedback err'; fb.textContent='❌ '+q.feedback_err;
+  }
+}
+
+function submitChoice(qid, idx) {
+  const q = QUESTIONS.find(x=>x.id===qid);
+  const fb = document.getElementById(`fb-${qid}`);
+  const opts = document.querySelectorAll(`#opts-${qid} .opt-btn`);
+  opts.forEach(b=>b.disabled=true);
+  if (idx === q.correct) {
+    opts[idx].classList.add('correct');
+    fb.className='feedback ok'; fb.textContent='✅ '+q.feedback_ok;
+    state.totalScore += q.score;
+    state.questionsCorrect++;
+    document.getElementById('score-display').textContent = state.totalScore;
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    fb.className='feedback err'; fb.textContent='❌ '+q.feedback_err;
+  }
+  document.getElementById(`qblock-${qid}`).classList.add('done');
+  checkVerdictUnlock();
+  updateProgress();
+}
+
+function checkVerdictUnlock() {
+  if (state.questionsCorrect >= 3) {
+    document.getElementById('verdict-section').style.display = 'block';
+    document.getElementById('verdict-section').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+function renderVerdictSuspects() {
+  const suspects = [
+    {name:'陳老師',emoji:'👩‍🏫'},
+    {name:'林小宇',emoji:'🧒'},
+    {name:'吳雅婷',emoji:'👩‍💼'},
+  ];
+  const container = document.getElementById('verdict-suspects');
+  container.innerHTML = suspects.map(s=>`
+    <div class="suspect-choice-btn" onclick="chooseSuspect('${s.name}',this)">
+      <div class="scb-emoji">${s.emoji}</div>
+      <div class="scb-name">${s.name}</div>
+    </div>
+  `).join('');
+}
+
+function chooseSuspect(name, el) {
+  document.querySelectorAll('.suspect-choice-btn').forEach(b=>b.classList.remove('chosen'));
+  el.classList.add('chosen');
+  state.selectedSuspect = name;
+}
+
+function updateWordCount() {
+  const text = document.getElementById('reasoning-text').value;
+  const count = text.replace(/\s/g,'').length;
+  const el = document.getElementById('word-count');
+  el.textContent = `已輸入：${count} 字（至少需要 30 字）`;
+  el.style.color = count >= 30 ? 'var(--green)' : 'var(--muted)';
+}
+
+function submitVerdict() {
+  const text = document.getElementById('reasoning-text').value;
+  const count = text.replace(/\s/g,'').length;
+  if (!state.selectedSuspect) { alert('請先選擇你認為的犯人！'); return; }
+  if (count < 30) { alert('請至少寫 30 字的推理說明！'); return; }
+
+  const correct = state.selectedSuspect === '林小宇';
+  const verdictBonus = correct ? 20 : 0;
+  state.totalScore += verdictBonus;
+
+  document.getElementById('game-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  document.getElementById('result-icon').textContent = correct ? '🏆' : '🔍';
+  document.getElementById('result-title').textContent = correct ? '偵探成功！案件告破！' : '推理有誤，再試一次？';
+  document.getElementById('result-desc').textContent = correct
+    ? '你精準鎖定了嫌疑人！林小宇在競爭壓力下，試圖帶走全班的畫作，阻止比賽進行。你的調查功不可沒！'
+    : `你選擇了「${state.selectedSuspect}」，但真正拿走畫作的人是林小宇。重新回顧線索，試著找出邏輯漏洞！`;
+
+  document.getElementById('result-truth').textContent =
+    '林小宇因為自己的畫作還沒完成，擔心在班級評比中墊底，於是在週三下午用借來的鑰匙進入儲物間，用三個大紙箱將 28 幅畫作搬出，試圖帶去藝廊寄賣或藏匿。目擊者在後門走廊發現他推著推車，再加上鑰匙借用未歸還、留言時間異常等多條線索互相印證，最終使案件告破。';
+
+  document.getElementById('score-final').textContent =
+    `問答得分：${state.totalScore - verdictBonus} 分 / 裁決加分：${verdictBonus} 分 / 總分：${state.totalScore} 分（滿分 100 分）`;
+}
+
+function updateProgress() {
+  const total = QUESTIONS.length + CLUES.length;
+  const done = state.revealedClues + state.questionsCorrect;
+  const pct = Math.round(done / total * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function resetGame() {
+  state = { revealedClues:0, answeredQuestions:0, totalScore:0, questionsCorrect:0, selectedSuspect:null, gameStarted:false };
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('intro-screen').style.display = 'flex';
+}
+
+// close popup on bg click
+document.getElementById('clue-popup').addEventListener('click', function(e) {
+  if (e.target === this) closePopup();
+});
+</script>
+</body>
+</html>
